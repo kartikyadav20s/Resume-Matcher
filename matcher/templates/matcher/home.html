@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Matcher</title>
+    <link rel="stylesheet" href="{% static 'matcher/style.css' %}">
+</head>
+<body>
+<div class="container">
+    <h1>Resume vs Job Description Matcher</h1>
+    <p class="subtitle">See how well your resume fits a job, and what's missing.</p>
+
+    <form method="post" enctype="multipart/form-data" class="card">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <label>{{ form.resume.label }}</label>
+        {{ form.resume }}
+        {{ form.resume.errors }}
+
+        <label>{{ form.job_description.label }}</label>
+        {{ form.job_description }}
+        {{ form.job_description.errors }}
+
+        <button type="submit">Check Match</button>
+    </form>
+
+    {% if result %}
+    <div class="card">
+        <h2>Your Match Score</h2>
+        <div class="score-circle">{{ result.final_score }}%</div>
+        <p class="detail">Text similarity: {{ result.text_similarity }}% | Skill match: {{ result.skill_score }}%</p>
+
+        <h3>✅ Matched skills</h3>
+        <div>
+            {% for s in result.matched %}<span class="tag green">{{ s }}</span>
+            {% empty %}<p>No matching skills found.</p>{% endfor %}
+        </div>
+
+        <h3>❌ Missing skills</h3>
+        <div>
+            {% for s in result.missing %}<span class="tag red">{{ s }}</span>
+            {% empty %}<p>Great, nothing missing!</p>{% endfor %}
+        </div>
+
+        {% if result.missing %}
+        <h3>💡 Suggestions</h3>
+        <ul>
+            <li>Add the missing skills to your resume <strong>only if you genuinely have them</strong>.</li>
+            <li>Mention them in project descriptions with real examples.</li>
+            <li>Consider a small project using: {{ result.missing|join:", " }}.</li>
+        </ul>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>
