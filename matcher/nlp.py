@@ -35,8 +35,8 @@ def match_score(resume_text, jd_text):
 
 SKILLS = [
     # Programming
-    "python", "java", "c++", "c#", "javascript", "typescript", "go", "kotlin",
-    "swift", "php", "ruby", "rust", "r", "scala", "bash", "matlab",
+    "python", "java", "c++", "c#", "javascript", "typescript", "golang", "kotlin",
+    "swift", "php", "ruby", "rust", "scala", "bash", "matlab",
     # Web
     "html", "css", "react", "angular", "vue", "node.js", "django", "flask",
     "fastapi", "spring boot", "rest api", "graphql", "bootstrap", "tailwind",
@@ -61,9 +61,38 @@ SKILLS = [
 ]
 
 
+SKILL_ALIASES = {
+    "machine learning": ["machine learning", "ml"],
+    "deep learning": ["deep learning", "dl"],
+    "nlp": ["nlp", "natural language processing"],
+    "javascript": ["javascript", "js"],
+    "node.js": ["node.js", "nodejs", "node js"],
+    "postgresql": ["postgresql", "postgres"],
+    "data structures": ["data structures", "dsa"],
+    "object oriented programming": ["object oriented programming", "object-oriented programming", "oop", "oops"],
+    "rest api": ["rest api", "rest apis", "restful api", "restful apis"],
+    "scikit-learn": ["scikit-learn", "sklearn", "scikit learn"],
+    "ci/cd": ["ci/cd", "cicd", "ci cd"],
+    "generative ai": ["generative ai", "genai", "gen ai"],
+    "llm": ["llm", "llms", "large language model", "large language models"],
+    "aws": ["aws", "amazon web services"],
+    "gcp": ["gcp", "google cloud"],
+    "power bi": ["power bi", "powerbi"],
+    "computer vision": ["computer vision", "cv"],
+}
+
+
 def find_skills(text):
     text = text.lower()
-    return {s for s in SKILLS if re.search(r"\b" + re.escape(s) + r"\b", text)}
+    found = set()
+    for skill in SKILLS:
+        variants = SKILL_ALIASES.get(skill, [skill])
+        for v in variants:
+            pattern = r"(?<![\w+#])" + re.escape(v) + r"(?![\w+#])"
+            if re.search(pattern, text):
+                found.add(skill)
+                break
+    return found
 
 
 def analyse(resume_text, jd_text):
@@ -74,8 +103,7 @@ def analyse(resume_text, jd_text):
 
     skill_pct = round(len(matched) / len(jd_skills) * 100, 2) if jd_skills else 0
     overall = match_score(resume_text, jd_text)
-    final = round(0.5 * overall + 0.5 * skill_pct, 2)
-
+    final = round(0.7 * skill_pct + 0.3 * overall, 2)
     return {
         "final_score": final,
         "text_similarity": overall,
